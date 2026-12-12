@@ -61,6 +61,14 @@ pipeline {
         stage('CycloneDX SBOM') {
             steps { scanAndArchive('sbom') }
         }
+        stage('OWASP ZAP passive DAST') {
+            steps {
+                catchError(buildResult: 'FAILURE', stageResult: 'FAILURE', catchInterruptions: false) {
+                    sh 'bash infra/jenkins/zap.sh'
+                    archiveArtifacts artifacts: "reports/zap-${env.BUILD_NUMBER}.json", fingerprint: true
+                }
+            }
+        }
         stage('Security Gate') {
             steps {
                 sh 'python3 -B infra/jenkins/security_gate.py < "reports/trivy-image-${BUILD_NUMBER}.json"'

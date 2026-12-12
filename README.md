@@ -35,6 +35,7 @@ Choose **Build Now**. Jenkins runs `npm test`, scans the checked-out commit, the
 | `reports/gitleaks-<number>.json` | Git history reachable from the build commit. Each finding retains the rule ID, file, line and commit. A clean scan produces `[]`. |
 | `reports/trivy-image-<number>.json` | OS and application package inventory with known vulnerabilities in the built image |
 | `reports/sbom-<number>.json` | CycloneDX JSON inventory of the same image |
+| `reports/zap-<number>.json` | OWASP ZAP passive analysis of GET /health and GET /api/findings on an isolated temporary instance. Alerts are informational for the pipeline. No crawling or active attacks. |
 
 The multi-stage build uses npm to install production dependencies. The Alpine runtime contains the Node binary and application dependencies. Jenkins verifies that the runtime user is unprivileged, npm and npx are absent, and the API responds to its health check.
 
