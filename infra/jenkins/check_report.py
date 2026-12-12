@@ -6,8 +6,8 @@ from pathlib import Path
 
 
 def semgrep(data):
-    expected = {str(path) for path in Path('app/src').rglob('*.js')}
-    scanned = set(data['paths']['scanned'])
+    expected = {path.as_posix() for path in Path('app/src').rglob('*.js')}
+    scanned = {Path(path).as_posix() for path in data['paths']['scanned']}
     if not expected or not expected.issubset(scanned) or data['errors']:
         raise ValueError('Incomplete Semgrep scan')
     print(f"Semgrep: {len(scanned)} files, {len(data['results'])} findings", file=sys.stderr)

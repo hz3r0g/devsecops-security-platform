@@ -35,11 +35,14 @@ Choose **Build Now**. Jenkins runs `npm test`, scans the checked-out commit, the
 | `reports/gitleaks-<number>.json` | Git history reachable from the build commit. Each finding retains the rule ID, file, line and commit. A clean scan produces `[]`. |
 | `reports/trivy-image-<number>.json` | OS and application package inventory with known vulnerabilities in the built image |
 | `reports/sbom-<number>.json` | CycloneDX JSON inventory of the same image |
-| `reports/zap-<number>.json` | OWASP ZAP passive analysis of GET /health and GET /api/findings on an isolated temporary instance. Alerts are informational for the pipeline. No crawling or active attacks. |
+| `reports/zap-<number>.json` | OWASP ZAP passive analysis of GET /health and GET /api/findings on an isolated temporary instance. No crawling or active attacks. |
+| `reports/security-gate-<number>.json` | Overall decision, per-report status, counts by severity and number of blocking findings. |
 
 The multi-stage build uses npm to install production dependencies. The Alpine runtime contains the Node binary and application dependencies. Jenkins verifies that the runtime user is unprivileged, npm and npx are absent, and the API responds to its health check.
 
-After report archival, **Security Gate** fails the build for any HIGH or CRITICAL finding in the Trivy image report, including findings without fixes. A missing or invalid image report also fails the gate. Other findings remain available for review. Test failures and scanner errors fail the build while allowing subsequent scanners to run.
+**Security Gate** reads five JSON reports for the current build. It blocks on Semgrep ERROR, HIGH or CRITICAL, any Gitleaks finding, HIGH or CRITICAL in either Trivy scan (including unfixed issues), or ZAP MEDIUM or HIGH. Other findings remain visible for review. A missing report, invalid structure or unrecognized severity fails the gate. Jenkins archives the decision even on failure. The SBOM remains an inventory. Test failures and scanner errors independently fail the build.
+
+Run `python3 -B infra/jenkins/test_security_gate.py` from the repository root to test the policy using synthetic reports.
 
 For a standalone run on Kali, build with `sudo docker build -t devsecops-findings-api:local app` from the repository root. Run `sudo docker run --rm -p 127.0.0.1:3001:3000 devsecops-findings-api:local` and open http://127.0.0.1:3001/health on Kali.
 

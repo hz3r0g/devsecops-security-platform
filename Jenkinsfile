@@ -71,7 +71,12 @@ pipeline {
         }
         stage('Security Gate') {
             steps {
-                sh 'python3 -B infra/jenkins/security_gate.py < "reports/trivy-image-${BUILD_NUMBER}.json"'
+                sh 'python3 -B infra/jenkins/security_gate.py "$BUILD_NUMBER"'
+            }
+            post {
+                always {
+                    archiveArtifacts artifacts: "reports/security-gate-${env.BUILD_NUMBER}.json", fingerprint: true
+                }
             }
         }
     }
