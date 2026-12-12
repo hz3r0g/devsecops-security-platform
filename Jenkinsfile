@@ -32,7 +32,8 @@ pipeline {
             steps {
                 sh '''
                     mkdir -p reports
-                    docker run --rm -i --entrypoint sh semgrep/semgrep:1.189.0 -ec '
+                    docker run --rm -i -v devsecops-semgrep-pip-cache:/root/.cache/pip python:3.13-slim sh -ec '
+                        pip install --disable-pip-version-check --quiet semgrep==1.189.0 >&2
                         cd /tmp
                         tar -xf -
                         semgrep scan --metrics=off --disable-version-check --strict --jobs=1 \
