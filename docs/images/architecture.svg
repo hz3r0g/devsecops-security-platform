@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1152" height="534" viewBox="0 0 1152 534" role="img" aria-labelledby="title desc" font-family="Arial, sans-serif">
+  <title id="title">DevSecOps Security Platform architecture</title>
+  <desc id="desc">Jenkins reads commits from Git and controls test and scanning containers using Docker over TLS. Jenkins evaluates five reports and archives artifacts. The dashboard receives aggregate results and serves a browser over SSH.</desc>
+  <rect width="1152" height="534" rx="20" fill="#0e101b"/>
+  <text x="36" y="44" fill="#f1efff" font-size="24" font-weight="bold">Build and verification</text>
+  <text x="883" y="43" fill="#abb3ca" font-size="16">Dedicated VM  /  Docker bridge</text>
+  <g transform="translate(36 70)">
+    <rect width="304" height="152" rx="14" fill="#191d2d" stroke="#414661"/>
+    <rect x="21" y="23" width="8" height="8" rx="2" fill="#b6a3ff"/>
+    <text x="39" y="32" font-size="15" font-weight="bold" fill="#b6a3ff">01   SOURCE</text>
+    <text x="20" y="70" font-size="25" font-weight="bold" fill="#fafaff">Read-only Git</text>
+    <text x="20" y="103" font-size="18" fill="#c7cde1">Committed main branch</text>
+    <text x="20" y="129" font-size="18" fill="#c7cde1">Application + Jenkinsfile</text>
+  </g>
+  <g transform="translate(424 70)">
+    <rect width="304" height="152" rx="14" fill="#191d2d" stroke="#414661"/>
+    <rect x="21" y="23" width="8" height="8" rx="2" fill="#b6a3ff"/>
+    <text x="39" y="32" font-size="15" font-weight="bold" fill="#b6a3ff">02   ORCHESTRATION</text>
+    <text x="20" y="70" font-size="25" font-weight="bold" fill="#fafaff">Jenkins</text>
+    <text x="20" y="103" font-size="18" fill="#c7cde1">Run tests and build image</text>
+    <text x="20" y="129" font-size="18" fill="#c7cde1">Collect scanner reports</text>
+  </g>
+  <g transform="translate(812 70)">
+    <rect width="304" height="152" rx="14" fill="#191d2d" stroke="#414661"/>
+    <rect x="21" y="23" width="8" height="8" rx="2" fill="#b6a3ff"/>
+    <text x="39" y="32" font-size="15" font-weight="bold" fill="#b6a3ff">03   EXECUTION</text>
+    <text x="20" y="70" font-size="25" font-weight="bold" fill="#fafaff">Docker-in-Docker</text>
+    <text x="20" y="103" font-size="18" fill="#c7cde1">Node.js, Semgrep, Gitleaks</text>
+    <text x="20" y="129" font-size="18" fill="#c7cde1">Trivy and passive ZAP</text>
+  </g>
+  <path d="M340 146H412 M728 146H800 M576 222V332 M424 418H352 M728 418H800" stroke="#9d92da" stroke-width="3" fill="none"/>
+  <path d="M422 146l-13 -7v14z M810 146l-13 -7v14z M576 342l-7 -13h14z M342 418l13 -7v14z M810 418l-13 -7v14z" fill="#bcafff"/>
+  <text x="368" y="130" fill="#c5baff" font-size="15">Git</text>
+  <text x="755" y="130" fill="#c5baff" font-size="15">TLS</text>
+  <text x="36" y="289" fill="#f1efff" font-size="24" font-weight="bold">Decision and reporting</text>
+  <text x="595" y="288" fill="#c5baff" font-size="17">5 reports + CycloneDX SBOM</text>
+  <g transform="translate(36 344)">
+    <rect width="304" height="152" rx="14" fill="#191d2d" stroke="#414661"/>
+    <rect x="21" y="23" width="8" height="8" rx="2" fill="#79caff"/>
+    <text x="39" y="32" font-size="15" font-weight="bold" fill="#79caff">05   EVIDENCE</text>
+    <text x="20" y="70" font-size="25" font-weight="bold" fill="#fafaff">Jenkins artifacts</text>
+    <text x="20" y="103" font-size="18" fill="#c7cde1">Per-build reports and SBOM</text>
+    <text x="20" y="129" font-size="18" fill="#c7cde1">Offline HTML snapshot</text>
+  </g>
+  <g transform="translate(424 344)">
+    <rect width="304" height="152" rx="14" fill="#191d2d" stroke="#414661"/>
+    <rect x="21" y="23" width="8" height="8" rx="2" fill="#56e1c1"/>
+    <text x="39" y="32" font-size="15" font-weight="bold" fill="#56e1c1">04   POLICY</text>
+    <text x="20" y="70" font-size="25" font-weight="bold" fill="#fafaff">Security gate</text>
+    <text x="20" y="103" font-size="18" fill="#c7cde1">PASS, BLOCK or ERROR</text>
+    <text x="20" y="129" font-size="18" fill="#c7cde1">Export build history</text>
+  </g>
+  <g transform="translate(812 344)">
+    <rect width="304" height="152" rx="14" fill="#191d2d" stroke="#414661"/>
+    <rect x="21" y="23" width="8" height="8" rx="2" fill="#79caff"/>
+    <text x="39" y="32" font-size="15" font-weight="bold" fill="#79caff">06   LIVE VIEW</text>
+    <text x="20" y="70" font-size="25" font-weight="bold" fill="#fafaff">Security Dashboard</text>
+    <text x="20" y="103" font-size="18" fill="#c7cde1">Aggregate JSON only</text>
+    <text x="20" y="129" font-size="18" fill="#c7cde1">Browser via SSH · 10 s poll</text>
+  </g>
+  <text x="362" y="402" fill="#c5baff" font-size="15">Files</text>
+  <text x="750" y="402" fill="#c5baff" font-size="15">POST</text>
+</svg>
