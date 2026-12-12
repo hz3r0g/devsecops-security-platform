@@ -3,6 +3,9 @@ services:
   docker:
     restart: always
     image: docker:29-dind
+    networks:
+      default:
+        ipv4_address: 172.18.0.3
     privileged: true
     environment:
       DOCKER_TLS_CERTDIR: /certs
@@ -20,6 +23,9 @@ services:
   jenkins:
     restart: always
     build: ./infra/jenkins
+    networks:
+      default:
+        ipv4_address: 172.18.0.2
     depends_on:
       docker:
         condition: service_healthy
@@ -33,6 +39,14 @@ services:
     volumes:
       - jenkins-home:/var/jenkins_home
       - client-certs:/certs/client:ro
+
+networks:
+  default:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.18.0.0/16
+          gateway: 172.18.0.1
 
 volumes:
   jenkins-home:

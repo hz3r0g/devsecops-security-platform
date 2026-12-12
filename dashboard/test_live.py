@@ -1,7 +1,9 @@
 import copy
 import unittest
 
-from live import validate
+from unittest.mock import Mock
+
+from live import Handler, validate
 
 
 class LiveTests(unittest.TestCase):
@@ -12,6 +14,15 @@ class LiveTests(unittest.TestCase):
 
     def test_valid(self):
         validate(self.rows)
+
+    def test_only_jenkins_reaches_payload_validation(self):
+        request = Mock(path='/devsecops-test', headers={'Content-Type': 'application/json'})
+        request.server.server_address = ('172.18.0.1', 18763)
+        for address, expected in [('172.18.0.2', 400), ('172.18.0.3', 403)]:
+            with self.subTest(address=address):
+                request.client_address = (address, 12345)
+                Handler.do_POST(request)
+                request.reply.assert_called_with(expected)
 
     def test_no_raw_findings(self):
         self.rows[0]['tools']['gitleaks'] = {'File': 'sensitive'}

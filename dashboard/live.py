@@ -63,7 +63,7 @@ class Handler(BaseHTTPRequestHandler):
         return self.reply(404)
 
     def do_POST(self):
-        if (self.server.server_address[0] != '172.18.0.1' or self.client_address[0] != '172.18.0.3'
+        if (self.server.server_address[0] != '172.18.0.1' or self.client_address[0] != '172.18.0.2'
                 or self.path != '/devsecops-test' or self.headers.get('Content-Type') != 'application/json'):
             return self.reply(403)
         try:
