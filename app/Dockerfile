@@ -1,8 +1,16 @@
-FROM node:22-alpine
+FROM node:22-alpine3.25 AS dependencies
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci --omit=dev --ignore-scripts --no-audit --no-fund
+
+FROM alpine:3.25
+RUN apk add --no-cache libstdc++ ca-certificates \
+    && addgroup -S node && adduser -S -G node node
+COPY --from=dependencies /usr/local/bin/node /usr/local/bin/node
 WORKDIR /app
 ENV NODE_ENV=production HOST=0.0.0.0 PORT=3000
-COPY package.json package-lock.json ./
-RUN npm ci --omit=dev --ignore-scripts --no-audit --no-fund && npm cache clean --force
+COPY --from=dependencies /app/node_modules ./node_modules
+COPY package.json ./
 COPY src/ ./src/
 USER node
 EXPOSE 3000

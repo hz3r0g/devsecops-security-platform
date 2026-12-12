@@ -36,7 +36,9 @@ Choose **Build Now**. Jenkins runs `npm test`, scans the checked-out commit, the
 | `reports/trivy-image-<number>.json` | OS and application package inventory with known vulnerabilities in the built image |
 | `reports/sbom-<number>.json` | CycloneDX JSON inventory of the same image |
 
-Test failures, scanner errors and invalid reports fail the build while allowing subsequent scanners to run. Findings are reported for review. Jenkins serializes builds to share the Trivy database cache safely.
+The multi-stage build uses npm to install production dependencies. The Alpine runtime contains the Node binary and application dependencies. Jenkins verifies that the runtime user is unprivileged, npm and npx are absent, and the API responds to its health check.
+
+After report archival, **Security Gate** fails the build for any HIGH or CRITICAL finding in the Trivy image report, including findings without fixes. A missing or invalid image report also fails the gate. Other findings remain available for review. Test failures and scanner errors fail the build while allowing subsequent scanners to run.
 
 For a standalone run on Kali, build with `sudo docker build -t devsecops-findings-api:local app` from the repository root. Run `sudo docker run --rm -p 127.0.0.1:3001:3000 devsecops-findings-api:local` and open http://127.0.0.1:3001/health on Kali.
 

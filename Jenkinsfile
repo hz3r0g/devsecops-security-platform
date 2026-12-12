@@ -61,5 +61,10 @@ pipeline {
         stage('CycloneDX SBOM') {
             steps { scanAndArchive('sbom') }
         }
+        stage('Security Gate') {
+            steps {
+                sh 'python3 -B infra/jenkins/security_gate.py < "reports/trivy-image-${BUILD_NUMBER}.json"'
+            }
+        }
     }
 }
