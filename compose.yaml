@@ -1,6 +1,7 @@
 name: devsecops-security-platform
 services:
   docker:
+    restart: always
     image: docker:29-dind
     privileged: true
     environment:
@@ -17,6 +18,7 @@ services:
       start_period: 20s
 
   jenkins:
+    restart: always
     build: ./infra/jenkins
     depends_on:
       docker:

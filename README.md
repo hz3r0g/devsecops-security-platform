@@ -46,7 +46,11 @@ Run `python3 -B infra/jenkins/test_security_gate.py` from the repository root to
 
 For a standalone run on Kali, build with `sudo docker build -t devsecops-findings-api:local app` from the repository root. Run `sudo docker run --rm -p 127.0.0.1:3001:3000 devsecops-findings-api:local` and open http://127.0.0.1:3001/health on Kali.
 
-Stop the lab from the project directory with `sudo docker compose down`. Named volumes retain Jenkins settings, certificates and lab images.
+### Kali startup
+
+After initial setup, run `bash infra/enable-autostart.sh` as the Kali user. It checks Docker and SSH, enables the two user services before login and applies Compose's always-restart policy to the existing lab containers in place. Type the sudo password only in the Kali terminal. Docker can start both containers concurrently on boot. Wait for the Docker health check and Jenkins initialization before running builds.
+
+To keep the containers stopped across reboots, use `sudo docker compose down`. Named volumes retain Jenkins settings, certificates and lab images. Restore with `sudo docker compose up -d`.
 
 ## Security dashboard
 
