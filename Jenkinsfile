@@ -92,6 +92,7 @@ pipeline {
                 writeFile file: 'reports/history.txt', text: rows.join('\n')
                 sh 'python3 -B dashboard/dashboard.py'
                 archiveArtifacts artifacts: "reports/dashboard-${env.BUILD_NUMBER}.*", fingerprint: true
+                sh 'python3 -B dashboard/publish.py'
             }
         }
     }

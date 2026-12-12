@@ -102,7 +102,7 @@ footer p{margin-top:6px}
 <p>Chọn số build để xem chi tiết. Chọn tên công cụ để mở báo cáo trên Jenkins. Thời gian theo thiết bị của bạn.</p></footer>
 </main>
 <script>
-const data = /*HISTORY*/[];
+let data = /*HISTORY*/[];
 const $=id=>document.getElementById(id);
 const job='http://127.0.0.1:18080/job/devsecops-test/';
 $('jenkins').href=job;
@@ -125,7 +125,9 @@ const artifact=(b,t)=>job+b.n+'/artifact/reports/'+t+'-'+b.n+'.json/*view*/';
 const ext=(url,text)=>'<a target="_blank" rel="noopener" href="'+url+'">'+text+'</a>';
 let range=[],chosen=data[0],filtered=[];
 $('series').innerHTML=Object.keys(tools).map(t=>'<option value="'+t+'">'+tools[t][0]+'</option>').join('');
-$('stamp').textContent='Cập nhật ở build #'+data[0].n+' · '+date(data[0]);
+function stamp(message){
+ $('stamp').textContent=message+(data.length?'Build #'+data[0].n+' · '+date(data[0]):'');
+}
 function cards(){
  const pass=range.filter(b=>status(b)==='PASS').length,fail=range.filter(b=>status(b)==='FAIL').length;
  const pct=pass+fail?Math.round(1000*pass/(pass+fail))/10:null;
@@ -204,6 +206,31 @@ $('download').onclick=()=>{
 };
 window.onresize=chart;
 window.onscroll=()=>document.querySelectorAll('nav a:not(.control)').forEach((a,i)=>a.classList.toggle('active',i===Number($('history').getBoundingClientRect().top<150)));
-if(data.length)init();else $('cards').innerText='Mở tệp dashboard HTML do Jenkins tạo để xem dữ liệu.';
+async function refresh(){
+ try{
+  const response=await fetch('/latest.json',{cache:'no-store',signal:AbortSignal.timeout(6000)});
+  if(!response.ok)throw Error();
+  const next=await response.json();
+  if(!data.length||next[0].n>data[0].n){
+   if(!chosen||chosen.n===data[0].n)chosen=next[0];
+   data=next;
+   init();
+  }
+  stamp('● Đồng bộ mỗi 10 giây · ');
+  $('stamp').style.color='var(--green)';
+ }catch{
+  stamp('Mất kết nối · Đang thử lại · ');
+  $('stamp').style.color='var(--red)';
+ }finally{
+  setTimeout(refresh,10000);
+ }
+}
+if(data.length){
+ stamp('');
+ init();
+}else{
+ stamp('Đang kết nối Jenkins…');
+ refresh();
+}
 </script>
 </html>
