@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Security Dashboard · devsecops-test</title>
+<style>
+:root{color-scheme:dark;--bg:#0c0e16;--card:#141722;--line:#282c3b;--muted:#a1a7bc;--purple:#ab99ff;--green:#51dcb2;--red:#ff8094}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:#f3f4fc;font:14px/1.5 "Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
+header{border-bottom:1px solid var(--line);background:#10121c}
+.wrap{width:min(1240px,92%);margin:auto}
+nav,.flex,.row,.name,.badge,.control,.tool,.legend,.metric,.actions{display:flex;align-items:center;gap:10px}
+nav{height:68px;gap:30px}
+.name{font-weight:700;font-size:20px;letter-spacing:-.6px;margin-right:12px}
+a{color:inherit;text-decoration:none}
+nav>a:not(.control){display:grid;align-items:center;color:var(--muted);height:100%;font-weight:500}
+nav>a.active{color:var(--purple);box-shadow:inset 0 -2px var(--purple)}
+nav .control{margin-left:auto}
+svg{display:block;flex:none}
+.row,.metric{justify-content:space-between}
+.intro{margin:30px 0 23px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(25px,3vw,34px);letter-spacing:-1.2px;line-height:1.3;margin-bottom:7px}
+h2{font-size:17px;letter-spacing:-.35px;font-weight:600}
+small,.sub,.legend,footer{font-size:13px;color:var(--muted)}
+.sub b{font-weight:500;color:#cdcfe3}
+.sub span+span:before{content:'·';margin-right:10px}
+button,select,.control{border:1px solid #34384b;border-radius:8px;background:#1a1d2a;font:inherit;font-size:13px;color:#e4e6f3;padding:9px 13px;cursor:pointer;transition:background .14s,border-color .14s}
+select{padding:8px 10px}
+button:hover,select:hover,.control:hover{background:#262b40;border-color:#77709e}
+.primary{border-color:#8870f6;background:#795be7;color:white;font-weight:600}
+.primary:hover{background:#896df2}
+:focus-visible{outline:2px solid var(--purple);outline-offset:3px}
+.cards,.panels{display:grid;gap:16px;margin-bottom:18px}
+.cards{grid-template-columns:repeat(4,minmax(0,1fr))}
+.panels{grid-template-columns:minmax(0,1.68fr) minmax(354px,1fr)}
+article{background:var(--card);border:1px solid var(--line);border-radius:15px;min-width:0}
+.metric{padding:20px;position:relative}
+.metric strong{font-size:32px;letter-spacing:-1px;display:block;line-height:1.25;margin:8px 0 5px}
+.metric .flex{color:#c4c9d9;gap:8px;font-weight:500}
+.metric small{font-size:12px}
+.metric .viz{align-self:center}
+.green{color:var(--green)}
+.red{color:var(--red)}
+.muted{color:var(--muted)}
+.purple{color:var(--purple)}
+.ring{border-radius:50%;width:64px;height:64px;background:conic-gradient(var(--green) var(--p),var(--red) 0);display:grid;place-items:center}
+.ring:after{content:'';width:48px;height:48px;background:var(--card);border-radius:50%}
+.panel{padding:21px 22px 14px}
+.panel>.row{min-height:37px;gap:8px}
+#chart{height:241px;position:relative;margin:14px 0 4px}
+#chart svg{width:100%;height:100%;overflow:visible}
+.dot{position:absolute;padding:0;background:#151826;border:2px solid var(--purple);width:10px;height:10px;border-radius:100%;transform:translate(-50%,-50%)}
+.dot.sel,.dot:hover,.dot:focus{background:#baabff;box-shadow:0 0 0 5px #9d84ff38}
+.dot:after{position:absolute;inset:-9px;content:''}
+.tip{position:absolute;background:#30294e;border:1px solid #6758a2;color:white;white-space:nowrap;transform:translateX(-50%);font-size:12px;padding:5px 9px;border-radius:6px;pointer-events:none;z-index:3}
+.legend{gap:16px;font-size:12px;flex-wrap:wrap}
+.legend span:before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--purple);margin-right:7px}
+.legend span+span:before{background:#63697e}
+.tool{padding:11px 0;gap:12px;border-bottom:1px solid var(--line);min-height:56px}
+.tool:last-child{border:none}
+.tool:first-child{margin-top:6px}
+.tile{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;flex-shrink:0}
+.tool b{display:block;font-weight:600;font-size:14px}
+.tool small{display:block;font-size:12px}
+.tool .count{margin-left:auto;color:#c7cad9;font-size:13px}
+.badge{display:inline-flex;font-size:11px;line-height:1.4;font-weight:650;letter-spacing:.35px;gap:6px;padding:4px 9px;border-radius:6px;background:#ffffff09;white-space:nowrap}
+.badge:before{content:'';width:6px;height:6px;background:currentColor;border-radius:100%}
+.badge.green{background:#1bba891b}
+.badge.red{background:#ff59791a}
+#history{scroll-margin-top:12px;overflow:hidden}
+#history>.row{padding:18px 22px}
+.scroll{overflow:auto}
+table{width:100%;text-align:left;white-space:nowrap;border-collapse:collapse;font-size:13px;color:#c8cde0}
+th{color:var(--muted);font-weight:500;background:#191c29;font-size:12px}
+td,th{padding:12px 20px;border-top:1px solid var(--line)}
+td:last-child,th:last-child{text-align:right}
+tbody tr:hover,tr.chosen{background:#a28cff0c}
+tr.chosen{box-shadow:inset 3px 0 var(--purple)}
+.link{border:0;padding:3px;background:none;font-size:14px;color:var(--purple);font-weight:600}
+a:hover{color:var(--purple)}
+footer{margin:18px 0 38px}
+footer p{margin-top:6px}
+@media(max-width:1080px){.metric{padding:16px}.ring{width:44px;height:44px}.ring:after{width:32px;height:32px}.viz svg{width:42px}.wrap{width:95%}.cards,.panels{gap:10px}.panel{padding:16px}}
+@media(max-width:930px){.panels{grid-template-columns:1fr}.cards{grid-template-columns:1fr 1fr}.intro{flex-wrap:wrap;gap:16px}.wrap{width:93%}}
+@media(max-width:620px){nav{gap:12px;height:58px}.name{font-size:16px;margin:0}nav>a:not(.control){display:none}.metric{padding:13px}.metric strong{font-size:26px}.metric .flex{font-size:12px;gap:5px}.viz{display:none}.intro{margin:19px 0}.sub{font-size:12px;flex-wrap:wrap;gap:4px}.panel>.row,#history>.row{flex-wrap:wrap}.tool{gap:8px}.tool .count{font-size:12px}.tool .tile{width:30px}.panel{padding:14px}.metric small{font-size:11px}.actions{flex-wrap:wrap}h2{font-size:16px}.legend{gap:8px}td,th{padding:10px 13px}}
+</style>
+<header><nav class="wrap"><div class="name"><svg width="32" height="36" viewBox="0 0 32 36"><path fill="#9379ff" d="M16 1 30 6v11Q30 28 16 35 2 28 2 17V6z"/><path fill="#c9bdff" d="M16 1 30 6v11Q30 28 16 35z"/><path d="m9 17 5 5 9-11" stroke="#181431" stroke-width="3.5" fill="none"/></svg>DevSecOps</div>
+<a class="active" href="#overview">Tổng quan</a><a href="#history">Lịch sử build</a><a class="control" id="jenkins" target="_blank" rel="noopener">Jenkins ↗</a></nav></header>
+<main class="wrap" id="overview">
+<div class="row intro"><div><h1>Security Dashboard</h1><div class="flex sub"><span><b>devsecops-test</b></span><span id="stamp"></span></div></div>
+<div class="actions"><select id="period" aria-label="Khoảng build"><option value="50">Tất cả build</option><option value="10">10 build gần nhất</option><option value="5">5 build gần nhất</option></select><button id="download" class="primary flex">↓ &nbsp; Xuất CSV</button></div></div>
+<div class="cards" id="cards"></div>
+<div class="panels">
+<article class="panel"><div class="row"><h2>Xu hướng lỗ hổng</h2><select id="series" aria-label="Công cụ trên biểu đồ"></select></div>
+<div id="chart"></div><div class="legend"><span id="seriesLabel"></span><span>Thiếu báo cáo</span></div></article>
+<article class="panel"><div class="row"><h2>Kết quả từng công cụ</h2><select id="build" aria-label="Chọn build"></select></div><div id="tools"></div></article>
+</div>
+<article id="history"><div class="row"><h2>Lịch sử build <small id="total"></small></h2><select id="filter" aria-label="Lọc kết quả build"><option value="">Tất cả trạng thái</option><option value="SUCCESS">PASS</option><option value="FAILURE">FAIL</option><option value="other">Khác</option></select></div>
+<div class="scroll"><table><thead><tr><th>Build</th><th>Bắt đầu</th><th>Thời lượng</th><th>Kết quả</th><th>Security Gate</th><th>Trivy Image</th><th>SBOM</th><th>Jenkins</th></tr></thead><tbody id="rows"></tbody></table></div></article>
+<footer><p>Tỷ lệ build tính trên SUCCESS và FAILURE trong khoảng đã chọn. Dấu — nghĩa là không có dữ liệu. Gate dùng quyết định JSON đã lưu từ build #10.</p>
+<p>Chọn số build để xem chi tiết. Chọn tên công cụ để mở báo cáo trên Jenkins. Thời gian theo thiết bị của bạn.</p></footer>
+</main>
+<script>
+const data = /*HISTORY*/[];
+const $=id=>document.getElementById(id);
+const job='http://127.0.0.1:18080/job/devsecops-test/';
+$('jenkins').href=job;
+const tools={
+ 'trivy-image':['Trivy Image','Container','#62c3fc','M12 2 3 7v10l9 5 9-5V7z M3 7l9 5 9-5M12 12v10M8 5l9 5'],
+ 'trivy':['Trivy SCA','Dependencies','#8a9cff','M3 3h7v7H3zM14 14h7v7h-7zM14 3h7v7h-7zM3 14h7v7H3z'],
+ semgrep:['Semgrep','SAST','#b298ff','m8 6-6 6 6 6m8-12 6 6-6 6m-2-16-4 20'],
+ gitleaks:['Gitleaks','Secrets','#f5b964','M14 14a6 6 0 1 0-4-4l-8 8v4h4v-3h3v-3h3z M16 7h.1'],
+ zap:['OWASP ZAP','DAST thụ động','#52d7b7','M13 2 4 14h7l-1 8 10-13h-8z']
+};
+const icon=(path,size=18,color='currentColor')=>'<svg aria-hidden="true" width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="'+color+'" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="'+path+'"/></svg>';
+const shield='M12 2 3 6v6q0 6 9 10 9-4 9-10V6z M8 12l3 3 5-6';
+const color=s=>s==='PASS'?'green':['FAIL','ERROR','BLOCK'].includes(s)?'red':'muted';
+const badge=s=>s?'<span class="badge '+color(s)+'">'+s+'</span>':'—';
+const status=b=>({SUCCESS:'PASS',FAILURE:'FAIL',ABORTED:'ABORTED',UNSTABLE:'UNSTABLE'})[b.status]||'N/A';
+const date=b=>new Date(b.start).toLocaleString('vi-VN',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
+const duration=b=>Math.floor(b.duration/60000)+'m '+Math.floor(b.duration/1000%60)+'s';
+const count=(b,t)=>b.tools[t]?Object.values(b.tools[t]).reduce((a,v)=>a+v,0):null;
+const artifact=(b,t)=>job+b.n+'/artifact/reports/'+t+'-'+b.n+'.json/*view*/';
+const ext=(url,text)=>'<a target="_blank" rel="noopener" href="'+url+'">'+text+'</a>';
+let range=[],chosen=data[0],filtered=[];
+$('series').innerHTML=Object.keys(tools).map(t=>'<option value="'+t+'">'+tools[t][0]+'</option>').join('');
+$('stamp').textContent='Cập nhật ở build #'+data[0].n+' · '+date(data[0]);
+function cards(){
+ const pass=range.filter(b=>status(b)==='PASS').length,fail=range.filter(b=>status(b)==='FAIL').length;
+ const pct=pass+fail?Math.round(1000*pass/(pass+fail))/10:null;
+ const spark='<svg width="74" height="38" viewBox="0 0 74 38">'+range.slice(0,12).reverse().map((b,i)=>'<rect x="'+(i*6)+'" y="'+(status(b)==='PASS'?5:19)+'" width="4" height="'+(status(b)==='PASS'?28:14)+'" rx="2" fill="var(--'+color(status(b))+')"/>').join('')+'</svg>';
+ const card=(name,path,tone,value,detail,viz='')=>'<article class="metric"><div><div class="flex">'+icon(path,18,tone)+name+'</div><strong>'+value+'</strong><small>'+detail+'</small></div><div class="viz">'+viz+'</div></article>';
+ const k=Object.keys(chosen.tools),findings=k.reduce((sum,t)=>sum+count(chosen,t),0);
+ const checks=Object.values(chosen.checks);
+ $('cards').innerHTML=card('Tổng build','m12 3 10 5-10 5L2 8zM2 12l10 5 10-5M2 16l10 5 10-5','var(--purple)',range.length,'#'+range.at(-1).n+' – #'+range[0].n,spark)
+ +card('Tỷ lệ PASS','M3 17l6-6 4 4 8-10m-7 0h7v7','var(--green)',pct===null?'—':pct+'%',pass+' PASS · '+fail+' FAIL',pct===null?'':'<div class="ring" style="--p:'+pct+'%"></div>')
+ +card('Phát hiện','M12 3 2 21h20zM12 9v5m0 3v.2','#f9bc6e',k.length?findings:'—','Build #'+chosen.n+' · '+k.length+'/5 báo cáo')
+ +card('Security Gate',shield,'var(--green)','<span class="'+color(chosen.gate)+'">'+(chosen.gate||'—')+'</span>','Build #'+chosen.n+' · '+(chosen.gate?checks.filter(s=>s==='PASS').length+'/'+checks.length+' đạt':'Chưa có dữ liệu'));
+}
+function scanners(){
+ $('tools').innerHTML=Object.entries(tools).map(([t,[name,desc,c,path]])=>{
+  const n=count(chosen,t),check=chosen.checks[t],info=n===null?'Thiếu báo cáo':Object.entries(chosen.tools[t]).map(([key,v])=>key+' '+v).join(' · ');
+  return '<div class="tool"><div class="tile" style="background:'+c+'18">'+icon(path,19,c)+'</div><div><b>'+(n===null?name:ext(artifact(chosen,t),name+' ↗'))+'</b><small>'+desc+'</small></div><div class="count" title="'+info+'">'+(n===null?'—':n+' phát hiện')+'</div>'+badge(check||(n===null?'N/A':'ĐÃ QUÉT'))+'</div>'
+ }).join('');
+}
+function chart(){
+ const el=$('chart'),t=$('series').value,list=range.slice().reverse(),w=el.clientWidth,h=el.clientHeight;
+ const values=list.map(b=>count(b,t)),peak=Math.max(1,...values);
+ const step=Math.max(1,Math.ceil(peak/4/(peak>20?5:1))*(peak>20?5:1)),top=step*4;
+ const x=i=>list.length===1?w/2:34+(w-54)*i/(list.length-1),y=n=>h-32-(h-56)*n/top;
+ let svg='<svg role="img" aria-label="Số phát hiện qua các build"><defs><linearGradient id="area" x2="0" y2="1"><stop stop-color="#9576ff" stop-opacity=".47"/><stop offset="100%" stop-color="#9576ff" stop-opacity=".04"/></linearGradient></defs>';
+ const label=(xx,yy,v,c='#969fb6')=>'<text x="'+xx+'" y="'+yy+'" fill="'+c+'" text-anchor="middle" font-size="12">'+v+'</text>';
+ for(let i=0;i<=4;i++)svg+='<path stroke="#303445" stroke-dasharray="4 4" d="M34 '+y(i*step)+'H'+(w-16)+'"/>'+label(12,y(i*step)+4,i*step);
+ let dots='',start=0;
+ list.forEach((b,i)=>{
+  const v=values[i],pos=x(i),selected=b===chosen;
+  if(i%Math.ceil(list.length*38/w)===0||selected)svg+=label(pos,h-7,'#'+b.n,selected?'#c8baff':'#a4abc1');
+  if(v===null){svg+=label(pos,y(0)+4,'—','#777f96');return}
+  if(values[i-1]==null)start=i;
+  if(values[i+1]==null){
+   let d='M'+values.slice(start,i+1).map((a,j)=>x(start+j)+' '+y(a)).join(' L');
+   svg+='<path d="'+d+' V'+y(0)+' H'+x(start)+' Z" fill="url(#area)"/><path d="'+d+'" fill="none" stroke="#a68bff" stroke-width="3" stroke-linejoin="round"/>';
+  }
+  if(v===peak&&values.indexOf(peak)===i)svg+=label(pos,y(v)-13,v,'#cdbfff');
+  dots+='<button class="dot '+(selected?'sel':'')+'" data-n="'+b.n+'" aria-label="Build #'+b.n+', '+v+' phát hiện" style="left:'+pos+'px;top:'+y(v)+'px"></button>';
+ });
+ el.innerHTML=svg+'</svg>'+dots+'<div class="tip" hidden></div>';
+ const tip=el.querySelector('.tip');
+ el.querySelectorAll('button').forEach(dot=>{
+  dot.onmouseenter=dot.onfocus=()=>{tip.textContent=dot.getAttribute('aria-label');tip.style.left=Math.min(w-77,Math.max(77,dot.offsetLeft))+'px';tip.style.top=(dot.offsetTop<42?dot.offsetTop+12:dot.offsetTop-39)+'px';tip.hidden=false};
+  dot.onmouseleave=dot.onblur=()=>tip.hidden=true;
+  dot.onclick=()=>pick(+dot.dataset.n)
+ });
+ $('seriesLabel').textContent=tools[t][0]+' · '+values.filter(v=>v!==null).length+'/'+list.length+' build có dữ liệu';
+}
+function table(){
+ const f=$('filter').value;
+ filtered=range.filter(b=>!f||(f==='other'?!['SUCCESS','FAILURE'].includes(b.status):b.status===f));
+ $('total').textContent='('+filtered.length+')';
+ $('rows').innerHTML=filtered.map(b=>'<tr class="'+(b===chosen?'chosen':'')+'"><td><button class="link" data-n="'+b.n+'">#'+b.n+'</button></td><td>'+date(b)+'</td><td>'+duration(b)+'</td><td>'+badge(status(b))+'</td><td>'+(b.gate?ext(artifact(b,'security-gate'),badge(b.gate)):'—')+'</td><td>'+(count(b,'trivy-image')??'—')+'</td><td>'+(b.sbom??'—')+'</td><td>'+ext(job+b.n+'/','Chi tiết ↗')+'</td></tr>').join('')||'<tr><td colspan="8">Không có build phù hợp</td></tr>';
+}
+function pick(n){
+ chosen=range.find(b=>b.n===n)||range[0];
+ $('build').value=chosen.n;
+ cards();scanners();chart();table();
+}
+function init(){
+ range=data.slice(0,Number($('period').value));
+ $('build').innerHTML=range.map(b=>'<option value="'+b.n+'">Build #'+b.n+'</option>').join('');
+ pick(chosen.n);
+}
+$('rows').onclick=e=>{if(e.target.dataset.n){pick(+e.target.dataset.n);window.scrollTo(0,0)}};
+$('build').onchange=e=>pick(+e.target.value);
+$('series').onchange=chart;
+$('period').onchange=init;
+$('filter').onchange=table;
+$('download').onclick=()=>{
+ const keys=Object.keys(tools);
+ const rows=[['Build','Start UTC','Duration ms','Result','Gate',...keys,'SBOM'],...filtered.map(b=>[b.n,new Date(b.start).toISOString(),b.duration,status(b),b.gate,...keys.map(t=>count(b,t)),b.sbom])];
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([rows.map(r=>r.join(',')).join('\r\n')],{type:'text/csv'}));
+ a.download='devsecops-test-'+data[0].n+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+};
+window.onresize=chart;
+window.onscroll=()=>document.querySelectorAll('nav a:not(.control)').forEach((a,i)=>a.classList.toggle('active',i===Number($('history').getBoundingClientRect().top<150)));
+if(data.length)init();else $('cards').innerText='Mở tệp dashboard HTML do Jenkins tạo để xem dữ liệu.';
+</script>
+</html>

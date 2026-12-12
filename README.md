@@ -47,3 +47,11 @@ Run `python3 -B infra/jenkins/test_security_gate.py` from the repository root to
 For a standalone run on Kali, build with `sudo docker build -t devsecops-findings-api:local app` from the repository root. Run `sudo docker run --rm -p 127.0.0.1:3001:3000 devsecops-findings-api:local` and open http://127.0.0.1:3001/health on Kali.
 
 Stop the lab from the project directory with `sudo docker compose down`. Named volumes retain Jenkins settings, certificates and lab images.
+
+## Security dashboard
+
+Download `reports/dashboard-<number>.html` from Jenkins Build Artifacts and open it locally. Each pipeline run exports a standalone snapshot and an aggregate JSON file, even when a scanner fails. The Jenkins artifact preview may restrict scripts. Links use the lab tunnel at http://127.0.0.1:18080 and require your Jenkins login.
+
+The exporter reads up to 50 runs of devsecops-test using Jenkins build metadata and the controller's local artifact store. The newest status and elapsed time reflect the start of the dashboard export. Older rows use final Jenkins results. PASS rate counts SUCCESS out of SUCCESS plus FAILURE. Missing reports are excluded from chart lines. The gate column uses recorded multi-tool decisions only. Findings are report entries and may overlap across scanners. CSV follows the range and history filter.
+
+Run `python3 -B dashboard/test_dashboard.py` from the project root to check aggregation and redaction.

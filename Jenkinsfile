@@ -80,4 +80,19 @@ pipeline {
             }
         }
     }
+    post {
+        always {
+            script {
+                def rows = []
+                def run = currentBuild
+                while (run != null && rows.size() < 50) {
+                    rows.add("${run.number} ${run.currentResult} ${run.startTimeInMillis} ${run.duration}".toString())
+                    run = run.previousBuild
+                }
+                writeFile file: 'reports/history.txt', text: rows.join('\n')
+                sh 'python3 -B dashboard/dashboard.py'
+                archiveArtifacts artifacts: "reports/dashboard-${env.BUILD_NUMBER}.*", fingerprint: true
+            }
+        }
+    }
 }
