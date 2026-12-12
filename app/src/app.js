@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { STATUS_CODES } from 'node:http';
 import express from 'express';
+import helmet from 'helmet';
 
 const severities = new Set(['low', 'medium', 'high', 'critical']);
 
@@ -8,6 +9,7 @@ export function createApp() {
   const app = express();
   const findings = new Map();
   app.disable('x-powered-by');
+  app.use(helmet.xContentTypeOptions());
 
   app.get('/health', (_req, res) => res.json({ status: 'ok' }));
 

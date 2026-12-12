@@ -23,6 +23,7 @@ function post(body, type = 'application/json') {
 test('health endpoint returns OK', async () => {
   const res = await fetch(base + '/health');
   assert.equal(res.status, 200);
+  assert.equal(res.headers.get('x-content-type-options'), 'nosniff');
   assert.deepEqual(await res.json(), { status: 'ok' });
 });
 
@@ -38,6 +39,7 @@ test('create a finding and read it through both resource endpoints', async () =>
   assert.deepEqual(await detail.json(), item);
   const list = await fetch(base + '/api/findings');
   assert.equal(list.status, 200);
+  assert.equal(list.headers.get('x-content-type-options'), 'nosniff');
   assert.deepEqual(await list.json(), [item]);
 });
 
