@@ -66,4 +66,4 @@ For the full pipeline, follow the [setup and verification guide](docs/SETUP.md).
 
 ## License
 
-[MIT](LICENSE) · Copyright (c) 2026 DevSecOps Lab
+[MIT](LICENSE) · Copyright (c) 2026 hz3r0g
