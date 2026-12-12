@@ -22,6 +22,10 @@ Read the initial password in your own Kali terminal and enter it in the setup wi
 sudo docker compose exec jenkins cat /var/jenkins_home/secrets/initialAdminPassword
 ```
 
-Finish the setup wizard and create your admin account. Create a Pipeline job named `devsecops-test`, choose **Pipeline script**, paste the contents of `Jenkinsfile`, save, and choose **Build Now**. Verify both stages pass and the console ends with `Finished: SUCCESS`.
+Finish the setup wizard and create your admin account. From the repository root, run `systemctl --user enable --now "$PWD/infra/jenkins/devsecops-lab-git.service"` to serve committed revisions to Jenkins. This user service listens on the lab Docker bridge at `172.18.0.1:9418` and allows read-only access to this project. It runs while the Kali user service manager is active.
+
+Configure the Pipeline job `devsecops-test` with **Pipeline script from SCM**, select **Git**, and enter `git://172.18.0.1/devsecops-security-platform/.git`. Set the branch to `*/main` and the script path to `Jenkinsfile`.
+
+Choose **Build Now**. Jenkins checks out a commit, runs the API tests with `npm test`, and scans `app/src` with the Semgrep Node.js and JavaScript rulesets. Each completed scan produces `reports/semgrep-<build number>.json` under that build's artifacts. API test failures mark the build failed and still allow scanning. Findings are recorded in the report.
 
 Stop the lab from the project directory with `sudo docker compose down`. Named volumes retain Jenkins settings, certificates and lab images.

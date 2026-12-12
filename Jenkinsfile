@@ -14,16 +14,18 @@ pipeline {
         }
         stage('API tests') {
             steps {
-                sh '''
-                    git archive -o app.tar HEAD app
-                    docker run --rm -i node:22-bookworm-slim sh -ec '
-                        cd /tmp
-                        tar -xf -
-                        cd app
-                        npm ci --ignore-scripts --no-audit --no-fund
-                        npm test
-                    ' < app.tar
-                '''
+                sh 'git archive -o app.tar HEAD app'
+                catchError(buildResult: 'FAILURE', stageResult: 'FAILURE', catchInterruptions: false) {
+                    sh '''
+                        docker run --rm -i node:22-bookworm-slim sh -ec '
+                            cd /tmp
+                            tar -xf -
+                            cd app
+                            npm ci --ignore-scripts --no-audit --no-fund
+                            npm test
+                        ' < app.tar
+                    '''
+                }
             }
         }
         stage('Semgrep') {
