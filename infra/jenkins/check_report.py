@@ -35,6 +35,26 @@ def gitleaks(data):
     return locations
 
 
+def trivy_image(data):
+    results = data['Results']
+    os_packages = any(r.get('Class') == 'os-pkgs' and r.get('Packages') for r in results)
+    express = any(p['Name'] == 'express' for r in results for p in r.get('Packages', []))
+    if data['ArtifactType'] != 'container_image' or not os_packages or not express:
+        raise ValueError('Expected an API image inventory with OS packages and Express')
+    findings = sum(len(r.get('Vulnerabilities', [])) for r in results)
+    print(f'Trivy image: {findings} vulnerabilities', file=sys.stderr)
+    return data
+
+
+def sbom(data):
+    components = data['components']
+    if data['bomFormat'] != 'CycloneDX' or not any(c['name'] == 'express' for c in components):
+        raise ValueError('Expected a CycloneDX inventory containing Express')
+    print(f'CycloneDX: {len(components)} components', file=sys.stderr)
+    return data
+
+
 if __name__ == '__main__':
-    check = {'semgrep': semgrep, 'trivy': trivy, 'gitleaks': gitleaks}[sys.argv[1]]
+    check = {'semgrep': semgrep, 'trivy': trivy, 'gitleaks': gitleaks,
+             'trivy-image': trivy_image, 'sbom': sbom}[sys.argv[1]]
     json.dump(check(json.load(sys.stdin)), sys.stdout, indent=2)

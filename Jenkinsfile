@@ -7,6 +7,9 @@ def scanAndArchive(String scanner) {
 
 pipeline {
     agent any
+    environment {
+        API_IMAGE = "devsecops-findings-api:${env.BUILD_NUMBER}"
+    }
     options {
         timeout(time: 35, unit: 'MINUTES')
         disableConcurrentBuilds()
@@ -46,6 +49,17 @@ pipeline {
         }
         stage('Gitleaks') {
             steps { scanAndArchive('gitleaks') }
+        }
+        stage('Build and check API image') {
+            steps {
+                sh 'bash infra/jenkins/build-image.sh'
+            }
+        }
+        stage('Trivy image') {
+            steps { scanAndArchive('trivy-image') }
+        }
+        stage('CycloneDX SBOM') {
+            steps { scanAndArchive('sbom') }
         }
     }
 }

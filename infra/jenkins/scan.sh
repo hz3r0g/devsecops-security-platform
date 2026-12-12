@@ -37,8 +37,17 @@ scan_gitleaks() {
     '
 }
 
+scan_image() {
+    docker image save "$API_IMAGE" | docker run --rm -i -v devsecops-trivy-cache:/cache \
+        --entrypoint sh aquasec/trivy:0.77.0 -ec '
+        cat > /tmp/api.tar
+        trivy image --input /tmp/api.tar --cache-dir /cache --no-progress --timeout 10m "$@"
+    ' sh "$@"
+}
+
 case "$scanner" in
-    semgrep|trivy|gitleaks) ;;
+    semgrep|trivy|gitleaks) "scan_$scanner" ;;
+    trivy-image) scan_image --scanners vuln --list-all-pkgs --format json ;;
+    sbom) scan_image --format cyclonedx ;;
     *) exit 2 ;;
-esac
-"scan_$scanner" | python3 infra/jenkins/check_report.py "$scanner" > "reports/$scanner-${BUILD_NUMBER}.json"
+esac | python3 infra/jenkins/check_report.py "$scanner" > "reports/$scanner-${BUILD_NUMBER}.json"

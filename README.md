@@ -26,14 +26,18 @@ Finish the setup wizard and create your admin account. From the repository root,
 
 Configure the Pipeline job `devsecops-test` with **Pipeline script from SCM**, select **Git**, and enter `git://172.18.0.1/devsecops-security-platform/.git`. Set the branch to `*/main` and the script path to `Jenkinsfile`.
 
-Choose **Build Now**. Jenkins runs `npm test` and three sequential scans on the checked-out commit. Each successful scan saves a fingerprinted JSON artifact under the build's **Build Artifacts**.
+Choose **Build Now**. Jenkins runs `npm test`, scans the checked-out commit, then builds `devsecops-findings-api:<number>` inside the lab Docker daemon. Jenkins checks `/health` in a temporary container and uses the same image for the vulnerability report and SBOM. Each successful scan saves a fingerprinted JSON artifact under the build's **Build Artifacts**.
 
 | Artifact | Coverage |
 | --- | --- |
 | `reports/semgrep-<number>.json` | Node.js and JavaScript rules for `app/src` |
 | `reports/trivy-<number>.json` | npm inventory and known vulnerabilities in `app/package-lock.json`, including development dependencies |
 | `reports/gitleaks-<number>.json` | Git history reachable from the build commit. Each finding retains the rule ID, file, line and commit. A clean scan produces `[]`. |
+| `reports/trivy-image-<number>.json` | OS and application package inventory with known vulnerabilities in the built image |
+| `reports/sbom-<number>.json` | CycloneDX JSON inventory of the same image |
 
 Test failures, scanner errors and invalid reports fail the build while allowing subsequent scanners to run. Findings are reported for review. Jenkins serializes builds to share the Trivy database cache safely.
+
+For a standalone run on Kali, build with `sudo docker build -t devsecops-findings-api:local app` from the repository root. Run `sudo docker run --rm -p 127.0.0.1:3001:3000 devsecops-findings-api:local` and open http://127.0.0.1:3001/health on Kali.
 
 Stop the lab from the project directory with `sudo docker compose down`. Named volumes retain Jenkins settings, certificates and lab images.
