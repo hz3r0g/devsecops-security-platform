@@ -1,0 +1,40 @@
+"""Check scanner coverage before Jenkins archives a report."""
+
+import json
+import sys
+from pathlib import Path
+
+
+def semgrep(data):
+    expected = {str(path) for path in Path('app/src').rglob('*.js')}
+    scanned = set(data['paths']['scanned'])
+    if not expected or not expected.issubset(scanned) or data['errors']:
+        raise ValueError('Incomplete Semgrep scan')
+    print(f"Semgrep: {len(scanned)} files, {len(data['results'])} findings", file=sys.stderr)
+    return data
+
+
+def trivy(data):
+    targets = [item for item in data['Results']
+               if item['Type'] == 'npm' and Path(item['Target']).name == 'package-lock.json']
+    if not targets or not all(item.get('Packages') for item in targets):
+        raise ValueError('Trivy did not inventory the npm lockfile')
+    packages = sum(len(item['Packages']) for item in targets)
+    findings = sum(len(item.get('Vulnerabilities', [])) for item in targets)
+    print(f'Trivy: {packages} npm packages, {findings} vulnerabilities', file=sys.stderr)
+    return data
+
+
+def gitleaks(data):
+    if not isinstance(data, list):
+        raise ValueError('Expected a Gitleaks results array')
+    # Keep only the fields needed to locate a finding. Even commit messages can contain secrets.
+    fields = ('RuleID', 'File', 'StartLine', 'Commit')
+    locations = [{key: item[key] for key in fields} for item in data]
+    print(f'Gitleaks: {len(locations)} findings', file=sys.stderr)
+    return locations
+
+
+if __name__ == '__main__':
+    check = {'semgrep': semgrep, 'trivy': trivy, 'gitleaks': gitleaks}[sys.argv[1]]
+    json.dump(check(json.load(sys.stdin)), sys.stdout, indent=2)

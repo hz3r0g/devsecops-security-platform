@@ -26,6 +26,14 @@ Finish the setup wizard and create your admin account. From the repository root,
 
 Configure the Pipeline job `devsecops-test` with **Pipeline script from SCM**, select **Git**, and enter `git://172.18.0.1/devsecops-security-platform/.git`. Set the branch to `*/main` and the script path to `Jenkinsfile`.
 
-Choose **Build Now**. Jenkins checks out a commit, runs the API tests with `npm test`, and scans `app/src` with the Semgrep Node.js and JavaScript rulesets. Each completed scan produces `reports/semgrep-<build number>.json` under that build's artifacts. API test failures mark the build failed and still allow scanning. Findings are recorded in the report.
+Choose **Build Now**. Jenkins runs `npm test` and three sequential scans on the checked-out commit. Each successful scan saves a fingerprinted JSON artifact under the build's **Build Artifacts**.
+
+| Artifact | Coverage |
+| --- | --- |
+| `reports/semgrep-<number>.json` | Node.js and JavaScript rules for `app/src` |
+| `reports/trivy-<number>.json` | npm inventory and known vulnerabilities in `app/package-lock.json`, including development dependencies |
+| `reports/gitleaks-<number>.json` | Git history reachable from the build commit. Each finding retains the rule ID, file, line and commit. A clean scan produces `[]`. |
+
+Test failures, scanner errors and invalid reports fail the build while allowing subsequent scanners to run. Findings are reported for review. Jenkins serializes builds to share the Trivy database cache safely.
 
 Stop the lab from the project directory with `sudo docker compose down`. Named volumes retain Jenkins settings, certificates and lab images.
