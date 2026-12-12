@@ -1,0 +1,11 @@
+[Unit]
+Description=Read-only Git access for the Jenkins lab
+
+[Service]
+ExecStart=/usr/bin/git daemon --reuseaddr --listen=172.18.0.1 --port=9418 --base-path=%h/projects --strict-paths --disable=receive-pack --forbid-override=receive-pack --export-all %h/projects/devsecops-security-platform
+Restart=on-failure
+RestartSec=10
+NoNewPrivileges=true
+
+[Install]
+WantedBy=default.target

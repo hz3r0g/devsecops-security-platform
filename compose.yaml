@@ -1,0 +1,39 @@
+name: devsecops-security-platform
+services:
+  docker:
+    image: docker:29-dind
+    privileged: true
+    environment:
+      DOCKER_TLS_CERTDIR: /certs
+    volumes:
+      - docker-data:/var/lib/docker
+      - docker-certs:/certs
+      - client-certs:/certs/client
+    healthcheck:
+      test: ["CMD", "docker", "info"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+
+  jenkins:
+    build: ./infra/jenkins
+    depends_on:
+      docker:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment:
+      DOCKER_HOST: tcp://docker:2376
+      DOCKER_TLS_VERIFY: "1"
+      DOCKER_CERT_PATH: /certs/client
+      JAVA_OPTS: -Xmx768m
+    volumes:
+      - jenkins-home:/var/jenkins_home
+      - client-certs:/certs/client:ro
+
+volumes:
+  jenkins-home:
+  docker-certs:
+  client-certs:
+  docker-data:
